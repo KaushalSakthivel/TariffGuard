@@ -46,4 +46,13 @@ public class TariffAuditController {
                 auditMonth, totalActivePowerKw, measuredPf, targetPf, operatingHoursPerMonth
         );
     }
+    @DeleteMapping("/equipment/{id}")
+    public void deleteEquipment(@PathVariable Long id) {
+        tariffAuditService.deleteEquipment(id);
+    }
+
+    @DeleteMapping("/audits/{id}")
+    public void deleteAudit(@PathVariable Long id) {
+        tariffAuditService.deleteAudit(id);
+    }
 }

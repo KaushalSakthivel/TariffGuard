@@ -93,6 +93,58 @@ export default function App() {
     }
   };
 
+  const handleDeleteAudit = async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/audits/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Failed to delete audit");
+      await fetchData();
+    } catch (err) {
+      setError("Error deleting audit record.");
+    }
+  };
+
+  const handleDeleteEquipment = async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/equipment/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Failed to delete equipment");
+      await fetchData();
+    } catch (err) {
+      setError("Error deleting equipment record.");
+    }
+  };
+
+  const handleExportCsv = () => {
+    if (audits.length === 0) return;
+    const headers = [
+      "Audit Month",
+      "Load (kW)",
+      "Measured PF",
+      "Target PF",
+      "Required Capacitor (kVAR)",
+      "Estimated Penalty (INR)",
+      "Projected Savings (INR)",
+    ];
+    const rows = audits.map((a) => [
+      `"${a.auditMonth}"`,
+      a.totalActivePowerKw,
+      a.measuredPf,
+      a.targetPf,
+      a.requiredCapacitorKvar,
+      a.estimatedPenaltyInr,
+      a.estimatedSavingsInr,
+    ]);
+    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "TariffGuard_Load_Audit_Report.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const latestAudit = audits[audits.length - 1];
 
   return (
@@ -285,7 +337,17 @@ export default function App() {
       <AuditCharts audits={audits} />
 
       <section style={{ background: "#1e293b", padding: "1.5rem", borderRadius: "10px", border: "1px solid #334155", marginBottom: "1.5rem" }}>
-        <h2 style={{ marginTop: 0, fontSize: "1.2rem", color: "#38bdf8" }}>Audit History ({audits.length})</h2>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", marginBottom: "1rem" }}>
+          <h2 style={{ margin: 0, fontSize: "1.2rem", color: "#38bdf8" }}>Audit History ({audits.length})</h2>
+          {audits.length > 0 && (
+            <button
+              onClick={handleExportCsv}
+              style={{ padding: "0.45rem 0.9rem", borderRadius: "6px", border: "1px solid #38bdf8", background: "transparent", color: "#38bdf8", fontWeight: "600", fontSize: "0.85rem", cursor: "pointer" }}
+            >
+              Export CSV Report
+            </button>
+          )}
+        </div>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.9rem" }}>
             <thead>
@@ -297,6 +359,7 @@ export default function App() {
                 <th style={{ padding: "0.6rem" }}>Capacitor (kVAR)</th>
                 <th style={{ padding: "0.6rem" }}>Penalty (₹)</th>
                 <th style={{ padding: "0.6rem" }}>Savings (₹)</th>
+                <th style={{ padding: "0.6rem" }}>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -309,6 +372,14 @@ export default function App() {
                   <td style={{ padding: "0.6rem", color: "#38bdf8", fontWeight: "600" }}>{a.requiredCapacitorKvar}</td>
                   <td style={{ padding: "0.6rem", color: "#fbbf24" }}>₹{a.estimatedPenaltyInr.toLocaleString("en-IN")}</td>
                   <td style={{ padding: "0.6rem", color: "#4ade80", fontWeight: "600" }}>₹{a.estimatedSavingsInr.toLocaleString("en-IN")}</td>
+                  <td style={{ padding: "0.6rem" }}>
+                    <button
+                      onClick={() => handleDeleteAudit(a.id)}
+                      style={{ padding: "0.3rem 0.65rem", borderRadius: "5px", border: "1px solid #ef4444", background: "transparent", color: "#f87171", fontSize: "0.8rem", cursor: "pointer" }}
+                    >
+                      Delete
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -329,6 +400,7 @@ export default function App() {
                 <th style={{ padding: "0.6rem" }}>Power (kW)</th>
                 <th style={{ padding: "0.6rem" }}>Hours/Day</th>
                 <th style={{ padding: "0.6rem" }}>Baseline PF</th>
+                <th style={{ padding: "0.6rem" }}>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -339,6 +411,14 @@ export default function App() {
                   <td style={{ padding: "0.6rem" }}>{item.ratedPowerKw}</td>
                   <td style={{ padding: "0.6rem" }}>{item.operatingHoursPerDay}</td>
                   <td style={{ padding: "0.6rem" }}>{item.baselinePf}</td>
+                  <td style={{ padding: "0.6rem" }}>
+                    <button
+                      onClick={() => handleDeleteEquipment(item.id)}
+                      style={{ padding: "0.3rem 0.65rem", borderRadius: "5px", border: "1px solid #ef4444", background: "transparent", color: "#f87171", fontSize: "0.8rem", cursor: "pointer" }}
+                    >
+                      Delete
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
