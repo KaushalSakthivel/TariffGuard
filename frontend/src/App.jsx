@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./App.css";
+import AuditCharts from "./AuditCharts";
 
 const API_BASE = "http://localhost:8080/api";
 
@@ -280,6 +281,8 @@ export default function App() {
           </button>
         </form>
       </div>
+
+      <AuditCharts audits={audits} />
 
       <section style={{ background: "#1e293b", padding: "1.5rem", borderRadius: "10px", border: "1px solid #334155", marginBottom: "1.5rem" }}>
         <h2 style={{ marginTop: 0, fontSize: "1.2rem", color: "#38bdf8" }}>Audit History ({audits.length})</h2>
