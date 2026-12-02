@@ -45,7 +45,7 @@ public class TariffAuditController {
     @PostMapping("/equipment")
     public Equipment addEquipment(@RequestBody Equipment equipment) {
         Equipment saved = tariffAuditService.addEquipment(equipment);
-        System.out.println("[EQUIPMENT ADDED] " + nowIst() + " | By: " + saved.getCreatedBy() + " | Equipment: " + saved.getEquipmentName() + " (" + saved.getRatedPowerKw() + " kW)");
+        System.out.println("[EQUIPMENT ADDED] " + nowIst() + " | Equipment: " + saved.getEquipmentName() + " (" + saved.getRatedPowerKw() + " kW)");
         return saved;
     }
 
@@ -66,12 +66,9 @@ public class TariffAuditController {
         LoadAudit saved = tariffAuditService.calculateAndSaveAudit(
                 auditMonth, totalActivePowerKw, measuredPf, targetPf, operatingHoursPerMonth
         );
-        saved.setAuditedBy(auditedBy);
-        saved.setRecordedAt(LocalDateTime.now(ZoneId.of("Asia/Kolkata")));
-        LoadAudit updated = tariffAuditService.saveAudit(saved);
 
-        System.out.println("[AUDIT SAVED] " + nowIst() + " | By: " + auditedBy + " | Month: " + auditMonth + " | PF: " + measuredPf + "->" + targetPf + " | Capacitor: " + updated.getRequiredCapacitorKvar() + " kVAR");
-        return updated;
+        System.out.println("[AUDIT SAVED] " + nowIst() + " | By: " + auditedBy + " | Month: " + auditMonth + " | PF: " + measuredPf + "->" + targetPf + " | Capacitor: " + saved.getRequiredCapacitorKvar() + " kVAR");
+        return saved;
     }
 
     @DeleteMapping("/equipment/{id}")
