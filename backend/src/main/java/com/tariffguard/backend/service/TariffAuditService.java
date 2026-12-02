@@ -36,6 +36,10 @@ public class TariffAuditService {
         return loadAuditRepository.findAll();
     }
 
+    public LoadAudit saveAudit(LoadAudit audit) {
+        return loadAuditRepository.save(audit);
+    }
+
     public void deleteEquipment(Integer id) {
         equipmentRepository.deleteById(id);
     }

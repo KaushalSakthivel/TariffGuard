@@ -55,10 +55,15 @@ export default function App() {
     }
   }, [user]);
 
-  const handleLoginSubmit = (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setUser(loginForm);
     setActivePage("calculator");
+    fetch(`${API_BASE}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(loginForm),
+    }).catch(() => {});
   };
 
   const handleAuditSubmit = async (e) => {
@@ -75,6 +80,7 @@ export default function App() {
           measuredPf: parseFloat(auditForm.measuredPf),
           targetPf: parseFloat(auditForm.targetPf),
           operatingHoursPerMonth: parseFloat(auditForm.operatingHoursPerMonth),
+          auditedBy: `${user.engineerName} (${user.role})`,
         }),
       });
       if (!res.ok) throw new Error("Calculation failed");
@@ -99,6 +105,7 @@ export default function App() {
           ratedPowerKw: parseFloat(equipForm.ratedPowerKw),
           operatingHoursPerDay: parseFloat(equipForm.operatingHoursPerDay),
           baselinePf: parseFloat(equipForm.baselinePf),
+          createdBy: `${user.engineerName} (${user.role})`,
         }),
       });
       if (!res.ok) throw new Error("Failed to add equipment");
@@ -139,6 +146,7 @@ export default function App() {
       "Required Capacitor (kVAR)",
       "Estimated Penalty (INR)",
       "Projected Savings (INR)",
+      "Audited By",
       "Compliance Status",
     ];
     const rows = audits.map((a) => [
@@ -149,6 +157,7 @@ export default function App() {
       a.requiredCapacitorKvar,
       a.estimatedPenaltyInr,
       a.estimatedSavingsInr,
+      `"${a.auditedBy || "System"}"`,
       a.measuredPf < 0.9 ? "PENALTY ALERT (<0.90 PF)" : "COMPLIANT",
     ]);
     const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
