@@ -105,7 +105,6 @@ export default function App() {
           ratedPowerKw: parseFloat(equipForm.ratedPowerKw),
           operatingHoursPerDay: parseFloat(equipForm.operatingHoursPerDay),
           baselinePf: parseFloat(equipForm.baselinePf),
-          createdBy: `${user.engineerName} (${user.role})`,
         }),
       });
       if (!res.ok) throw new Error("Failed to add equipment");
