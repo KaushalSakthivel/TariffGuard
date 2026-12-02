@@ -6,6 +6,7 @@ Full-stack web application for auditing industrial reactive power demand, sizing
 - **Frontend (Vercel):** https://tariff-guard-two.vercel.app
 - **Backend REST API (Render):** https://tariffguard-backend.onrender.com/api/audits
 - **GitHub Repository:** https://github.com/KaushalSakthivel/TariffGuard
+- **Project Walkthrough Video:** https://github.com/KaushalSakthivel/TariffGuard/blob/main/TariffGuard_Demo.mp4
 
 *(Note: The backend is deployed on Render's free tier; please allow ~45 seconds on initial login if the server is waking from idle.)*
 
