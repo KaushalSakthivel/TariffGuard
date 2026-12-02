@@ -5,8 +5,6 @@ import com.tariffguard.backend.model.LoadAudit;
 import com.tariffguard.backend.repository.EquipmentRepository;
 import com.tariffguard.backend.repository.LoadAuditRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
@@ -37,13 +35,15 @@ public class TariffAuditService {
     public List<LoadAudit> getAllAudits() {
         return loadAuditRepository.findAll();
     }
-    public void deleteEquipment(Long id) {
+
+    public void deleteEquipment(Integer id) {
         equipmentRepository.deleteById(id);
     }
 
-    public void deleteAudit(Long id) {
+    public void deleteAudit(Integer id) {
         loadAuditRepository.deleteById(id);
     }
+
     public LoadAudit calculateAndSaveAudit(String auditMonth, double totalActivePowerKw,
                                            double measuredPf, double targetPf,
                                            double operatingHoursPerMonth) {
